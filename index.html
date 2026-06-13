@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบแจ้งเตือนวิชาเรียน</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:700px;margin:30px auto;padding:20px}
+h1{text-align:center}
+input,button{padding:10px;margin:5px}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{border:1px solid #ccc;padding:10px;text-align:center}
+button{cursor:pointer}
+</style>
+</head>
+<body>
+<h1>📚 ระบบแจ้งเตือนวิชาเรียน</h1>
+<input type="text" id="subject" placeholder="ชื่อวิชา">
+<input type="time" id="time">
+<button onclick="addSubject()">เพิ่ม</button>
+
+<table>
+<thead><tr><th>วิชา</th><th>เวลา</th><th>จัดการ</th></tr></thead>
+<tbody id="tableBody"></tbody>
+</table>
+
+<script>
+let subjects=[];
+
+if ("Notification" in window && Notification.permission!=="granted"){
+  Notification.requestPermission();
+}
+
+function addSubject(){
+ let subject=document.getElementById("subject").value;
+ let time=document.getElementById("time").value;
+ if(!subject || !time){alert("กรุณากรอกข้อมูลให้ครบ");return;}
+ subjects.push({subject,time});
+ document.getElementById("subject").value="";
+ document.getElementById("time").value="";
+ renderTable();
+}
+
+function renderTable(){
+ let table=document.getElementById("tableBody");
+ table.innerHTML="";
+ subjects.forEach((item,index)=>{
+  table.innerHTML += `<tr>
+  <td>${item.subject}</td>
+  <td>${item.time}</td>
+  <td><button onclick="deleteSubject(${index})">ลบ</button></td>
+  </tr>`;
+ });
+}
+
+function deleteSubject(index){
+ subjects.splice(index,1);
+ renderTable();
+}
+
+setInterval(()=>{
+ let now=new Date();
+ let currentTime=String(now.getHours()).padStart(2,'0')+":"+String(now.getMinutes()).padStart(2,'0');
+ subjects.forEach(item=>{
+   if(item.time===currentTime){
+      alert("🔔 ถึงเวลาเรียนวิชา "+item.subject);
+   }
+ });
+},60000);
+</script>
+</body>
+</html>
